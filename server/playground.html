@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CP Assistant — Live Multi-Agent Playground</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #1e293b; border-bottom: 1px solid #334155; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { font-size: 18px; color: #818cf8; }
+    header span { font-size: 12px; color: #94a3b8; }
+    .links a { color: #cbd5e1; text-decoration: none; font-size: 13px; background: #334155; padding: 6px 12px; border-radius: 6px; margin-left: 8px; }
+    .links a:hover { background: #4f46e5; color: #fff; }
+    main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px; max-width: 1300px; width: 100%; margin: 0 auto; }
+    @media (max-width: 850px) { main { grid-template-columns: 1fr; } }
+    .card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    label { font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; }
+    select, input, textarea { background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 13px; width: 100%; outline: none; }
+    textarea { resize: vertical; font-family: ui-monospace, monospace; }
+    #messages { flex: 1; min-height: 320px; max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 8px 0; }
+    .msg { padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+    .msg.user { background: #4f46e5; align-self: flex-end; max-width: 85%; }
+    .msg.assistant { background: #1e293b; border: 1px solid #334155; align-self: flex-start; max-width: 92%; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: #334155; color: #93c5fd; margin-bottom: 6px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+    .chip:hover { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .row { display: flex; gap: 8px; }
+    button.primary { background: #4f46e5; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #334155; color: #e2e8f0; border: none; border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>⚡ CP Assistant — Multi-Agent AI Playground</h1>
+      <span>Built by Krishna Puri Goswami • LangGraph (6 Agents) + 15-Msg Memory + Gemini</span>
+    </div>
+    <div class="links">
+      <a href="/docs" target="_blank">API Docs (Swagger)</a>
+      <a href="https://github.com/krishnaaa03/cp-assistant" target="_blank">GitHub Repo</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <label>Quick Load Sample Problem</label>
+      <select id="preset">
+        <option value="twosum">LeetCode: Two Sum (Easy)</option>
+        <option value="subarray">LeetCode: Subarray Sum Equals K (Medium)</option>
+        <option value="cf">Codeforces: Watermelon / Custom</option>
+      </select>
+      <label>Problem Title</label>
+      <input id="title" value="1. Two Sum" />
+      <label>Problem Statement</label>
+      <textarea id="desc" rows="6">Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target. Constraints: 2 <= nums.length <= 10^4.</textarea>
+      <label>Your Code (Optional — for Debug / Optimize)</label>
+      <textarea id="code" rows="7">for (int i = 0; i < n; i++) {
+  for (int j = 0; j < n; j++) {
+    if (nums[i] + nums[j] == target) return {i, j};
+  }
+}</textarea>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="meta" style="font-size:12px; color:#94a3b8;">Ready • Hint Lv 0 • Mem 0/15</span>
+        <button class="secondary" id="resetBtn">Reset Session</button>
+      </div>
+      <div class="chips">
+        <button class="chip" data-q="Give me a progressive hint for this problem.">💡 Progressive Hint</button>
+        <button class="chip" data-q="Explain this problem and constraints simply.">📖 Explain</button>
+        <button class="chip" data-q="Debug my code and find any bug or edge case.">🐛 Debug Code</button>
+        <button class="chip" data-q="Optimize my code time and space complexity.">🚀 Optimize</button>
+      </div>
+      <div id="messages">
+        <div class="msg assistant">Welcome! Try clicking <b>💡 Progressive Hint</b> multiple times to see Hint Lv 1 → Lv 4, or click <b>🐛 Debug Code</b> to catch the bug in the sample Two Sum code!</div>
+      </div>
+      <div class="row">
+        <input id="input" placeholder="Ask anything about the problem..." />
+        <button class="primary" id="sendBtn">Send</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const sessionId = "web_" + Math.random().toString(36).slice(2, 10);
+    const presets = {
+      twosum: {
+        title: "1. Two Sum",
+        desc: "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target. You may not use the same element twice. Constraints: 2 <= nums.length <= 10^4.",
+        code: "for (int i = 0; i < n; i++) {\n  for (int j = 0; j < n; j++) {\n    if (nums[i] + nums[j] == target) return {i, j};\n  }\n}"
+      },
+      subarray: {
+        title: "560. Subarray Sum Equals K",
+        desc: "Given an array of integers nums and an integer k, return the total number of subarrays whose sum equals to k. Constraints: 1 <= nums.length <= 2 * 10^4, -1000 <= nums[i] <= 1000.",
+        code: ""
+      },
+      cf: {
+        title: "Codeforces 4A - Watermelon",
+        desc: "Given weight w (1 <= w <= 100), determine if it can be divided into two positive even integer weights.",
+        code: "if (w % 2 == 0) cout << \"YES\"; else cout << \"NO\";"
+      }
+    };
+
+    document.getElementById("preset").addEventListener("change", (e) => {
+      const p = presets[e.target.value];
+      document.getElementById("title").value = p.title;
+      document.getElementById("desc").value = p.desc;
+      document.getElementById("code").value = p.code;
+    });
+
+    const msgs = document.getElementById("messages");
+    const meta = document.getElementById("meta");
+    const input = document.getElementById("input");
+
+    function addMsg(role, text, badge = "") {
+      const d = document.createElement("div");
+      d.className = "msg " + role;
+      if (badge) {
+        const b = document.createElement("div");
+        b.className = "badge";
+        b.textContent = badge;
+        d.appendChild(b);
+      }
+      const c = document.createElement("div");
+      c.textContent = text;
+      d.appendChild(c);
+      msgs.appendChild(d);
+      msgs.scrollTop = msgs.scrollHeight;
+      return d;
+    }
+
+    async function send(text) {
+      if (!text.trim()) return;
+      addMsg("user", text);
+      input.value = "";
+      const loader = addMsg("assistant", "Thinking (routing to specialist agent)...");
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: sessionId,
+            message: text,
+            problem: {
+              platform: "Web Playground",
+              title: document.getElementById("title").value,
+              description: document.getElementById("desc").value,
+              user_code: document.getElementById("code").value,
+              language: "C++"
+            }
+          })
+        });
+        const data = await res.json();
+        loader.remove();
+        if (!res.ok) return addMsg("assistant", "Error: " + (data.detail || "Server error"));
+        addMsg("assistant", data.reply, `Agent: ${data.intent}${data.intent === "hint" ? ` (Lv ${data.hint_level})` : ""}`);
+        meta.textContent = `Live • Hint Lv ${data.hint_level} • Mem ${data.memory_count}/15`;
+      } catch (e) {
+        loader.remove();
+        addMsg("assistant", "Connection failed. Please wait 30s if server is waking up and retry.");
+      }
+    }
+
+    document.getElementById("sendBtn").onclick = () => send(input.value);
+    input.onkeydown = (e) => { if (e.key === "Enter") send(input.value); };
+    document.querySelectorAll(".chip").forEach((c) => c.onclick = () => send(c.dataset.q));
+    document.getElementById("resetBtn").onclick = async () => {
+      await fetch(`/reset/${sessionId}`, { method: "POST" });
+      msgs.innerHTML = `<div class="msg assistant">Session reset! Hint Lv 0 • Mem 0/15.</div>`;
+      meta.textContent = "Ready • Hint Lv 0 • Mem 0/15";
+    };
+  </script>
+</body>
+</html>

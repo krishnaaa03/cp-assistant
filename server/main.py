@@ -1,3 +1,5 @@
+from pathlib import Path
+from fastapi.responses import FileResponse
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from server.core.schemas import ChatRequest, ChatResponse
@@ -14,6 +16,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+
+@app.get("/", include_in_schema=False)
+async def serve_playground():
+    return FileResponse(Path(__file__).parent / "playground.html")
 
 @app.get("/health")
 async def health_check():
