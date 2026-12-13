@@ -4,6 +4,7 @@
 
 **Built by [Krishna Puri Goswami](https://github.com/krishnaaa03)**
 
+[![Live Demo](https://img.shields.io/badge/Live%20Playground-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://cp-assistant-e00h.onrender.com)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Async-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent-1C3C3C?style=for-the-badge)](https://langchain-ai.github.io/langgraph/)

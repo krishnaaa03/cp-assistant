@@ -1,4 +1,4 @@
-fetch("http://127.0.0.1:8000/health")
+fetch("https://cp-assistant-e00h.onrender.com/health")
   .then((r) => r.json())
   .then(() => {
     const el = document.getElementById("status");

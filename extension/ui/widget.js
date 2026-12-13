@@ -1,7 +1,7 @@
 (function () {
   if (document.getElementById("cp-ai-toggle")) return;
 
-  const API_BASE = "http://127.0.0.1:8000";
+  const API_BASE = "https://cp-assistant-e00h.onrender.com";
 
   const toggleBtn = document.createElement("button");
   toggleBtn.id = "cp-ai-toggle";
@@ -106,7 +106,7 @@
       metaEl.textContent = `${problem.platform} • Hint Lv ${data.hint_level} • Mem ${data.memory_count}/15`;
     } catch (err) {
       loadingEl.remove();
-      appendMessage("assistant", "Could not connect to FastAPI backend at http://127.0.0.1:8000. Make sure uvicorn is running!");
+      appendMessage("assistant", "Could not connect to FastAPI backend at https://cp-assistant-e00h.onrender.com. Make sure uvicorn is running!");
     }
   }
 
