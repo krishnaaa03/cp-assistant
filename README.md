@@ -21,19 +21,19 @@
 
 ```mermaid
 flowchart TD
-    A[🌐 Browser Extension<br/>LeetCode / Codeforces / CodeChef] -->|Extracts Title, Statement & Code| B[⚡ FastAPI Async Backend<br/>POST /chat]
-    B --> C[(🗂️ Session Memory Manager<br/>15-Msg Sliding Window + Hint Level)]
-    C --> D{🔀 LangGraph Intent Router<br/>Structured Output Classifier}
+    A["Browser Extension<br/>LeetCode / Codeforces / CodeChef"] -->|"Extracts Title, Statement & Code"| B["FastAPI Async Backend<br/>POST /chat"]
+    B --> C[("Session Memory Manager<br/>15-Msg Sliding Window + Hint Level")]
+    C --> D{"LangGraph Intent Router<br/>Structured Output Classifier"}
 
-    D -->|hint| E1[💡 Hint Agent<br/>Progressive Lv 1 → Lv 4]
-    D -->|debug| E2[🐛 Debug Agent<br/>Bug + Counterexample]
-    D -->|explain| E3[📖 Explain Agent<br/>Constraints & Breakdown]
-    D -->|solve| E4[🏆 Solver Agent<br/>Optimal Code + Complexity]
-    D -->|optimize| E5[🚀 Optimize Agent<br/>TLE/MLE Bottlenecks]
-    D -->|general| E6[💬 General Agent<br/>DSA / CP Q&A]
+    D -->|"hint"| E1["Hint Agent<br/>Progressive Lv 1 to Lv 4"]
+    D -->|"debug"| E2["Debug Agent<br/>Bug + Counterexample"]
+    D -->|"explain"| E3["Explain Agent<br/>Constraints & Breakdown"]
+    D -->|"solve"| E4["Solver Agent<br/>Optimal Code + Complexity"]
+    D -->|"optimize"| E5["Optimize Agent<br/>TLE/MLE Bottlenecks"]
+    D -->|"general"| E6["General Agent<br/>DSA / CP Q&A"]
 
-    E1 & E2 & E3 & E4 & E5 & E6 --> F[🤖 Google Gemini LLM]
-    F --> G[✅ Structured Response + Updated Memory]
+    E1 & E2 & E3 & E4 & E5 & E6 --> F["Google Gemini LLM"]
+    F --> G["Structured Response + Updated Memory"]
     G --> A
 ```
 
